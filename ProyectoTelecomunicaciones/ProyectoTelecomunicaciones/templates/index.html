@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lecturas HC-SR04 (Arduino, IPv6)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 30px; }
+        h1 { color: #2266cc; }
+        table { border-collapse: collapse; width: 60%; margin-top: 20px;}
+        th, td { border: 1px solid #ccc; padding: 8px 14px; text-align: center;}
+        th { background: #f2f2f2; }
+        #ipinfo { background: #e8f4ff; padding: 12px 16px; border-radius: 8px; margin-bottom: 20px; }
+    </style>
+</head>
+<body>
+    <h1>Lecturas del sensor HC-SR04</h1>
+    <div id="ipinfo">
+        <strong>Servidor consultado por IPv6:</strong><br>
+        <span style="font-size: 1.2em; color: #333;">
+            http://[2800:98:163a:1f1d:ee0c:452d:fa43:eb92]:5000
+        </span>
+        <br>
+        <span style="color: #3a7c2b;">
+            Comunicación realizada por pila de red IPv6 (seguridad mediante token en API).
+        </span>
+    </div>
+    <table id="tabla">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Distancia (cm)</th>
+                <th>Fecha y hora</th>
+            </tr>
+        </thead>
+        <tbody>
+            <!-- Aquí se insertarán los datos -->
+        </tbody>
+    </table>
+
+    <script>
+        // Dirección IPv6 del backend Flask + token seguro como query param
+        const urlIPv6 = 'http://[2800:98:163a:1f1d:ee0c:452d:fa43:eb92]:5000/datos?token=pru3b4';
+
+        function cargarDatos() {
+            fetch(urlIPv6)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Acceso denegado o error en la API.");
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    const tbody = document.querySelector("#tabla tbody");
+                    tbody.innerHTML = "";
+                    data.forEach((dato, i) => {
+                        const fila = `<tr>
+                            <td>${i + 1}</td>
+                            <td>${dato.distancia_cm ? dato.distancia_cm.toFixed(2) : ''}</td>
+                            <td>${dato.timestamp || ''}</td>
+                        </tr>`;
+                        tbody.innerHTML += fila;
+                    });
+                })
+                .catch(err => {
+                    const tbody = document.querySelector("#tabla tbody");
+                    tbody.innerHTML = `<tr><td colspan="3" style="color:red;">${err.message}</td></tr>`;
+                    console.error("Error cargando datos:", err);
+                });
+        }
+
+        cargarDatos();
+        setInterval(cargarDatos, 2000);
+    </script>
+</body>
+</html>
